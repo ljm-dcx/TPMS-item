@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>TPMS 轮胎监测</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+
+  :root {
+    --bg-deep: #0a0e1a;
+    --bg-card: rgba(15, 23, 42, 0.85);
+    --border-glow: rgba(56, 189, 248, 0.2);
+    --accent-cyan: #38bdf8;
+    --accent-green: #34d399;
+    --accent-amber: #fbbf24;
+    --accent-red: #f87171;
+    --text-primary: #f1f5f9;
+    --text-dim: #94a3b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 背景动效 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(56,189,248,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(52,211,153,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(251,191,36,0.04) 0%, transparent 50%);
+    animation: bgDrift 20s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+
+  @keyframes bgDrift {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(-3%, 2%) rotate(3deg); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部 */
+  .header {
+    text-align: center;
+    padding: 32px 0 28px;
+    animation: fadeDown 0.8s ease-out;
+  }
+
+  .header-icon {
+    width: 56px; height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(52,211,153,0.1));
+    border: 1px solid var(--border-glow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    backdrop-filter: blur(10px);
+  }
+
+  .header h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* 数据卡片 */
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    border-radius: 20px;
+    padding: 24px;
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s ease-out both;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.15s; }
+  .card:nth-child(2) { animation-delay: 0.3s; }
+  .card:nth-child(3) { animation-delay: 0.45s; }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+  }
+
+  .card.pressure::before { background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent); }
+  .card.temp::before { background: linear-gradient(90deg, transparent, var(--accent-amber), transparent); }
+  .card.uid::before { background: linear-gradient(90deg, transparent, var(--accent-green), transparent); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .card-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .pressure .card-dot { background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); }
+  .temp .card-dot { background: var(--accent-amber); box-shadow: 0 0 10px var(--accent-amber); }
+  .uid .card-dot { background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .card-label span {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .card-status {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .status-normal {
+    background: rgba(52,211,153,0.12);
+    color: var(--accent-green);
+    border: 1px solid rgba(52,211,153,0.25);
+  }
+
+  .status-warn {
+    background: rgba(251,191,36,0.12);
+    color: var(--accent-amber);
+    border: 1px solid rgba(251,191,36,0.25);
+  }
+
+  .status-error {
+    background: rgba(248,113,113,0.12);
+    color: var(--accent-red);
+    border: 1px solid rgba(248,113,113,0.25);
+  }
+
+  .card-value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .card-value .number {
+    font-family: 'Orbitron', monospace;
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .pressure .number { color: var(--accent-cyan); }
+  .temp .number { color: var(--accent-amber); }
+  .uid .number {
+    color: var(--accent-green);
+    font-size: 16px;
+    font-weight: 400;
+    word-break: break-all;
+    letter-spacing: 2px;
+  }
+
+  .card-value .unit {
+    font-size: 14px;
+    color: var(--text-dim);
+    font-weight: 300;
+  }
+
+  /* UID卡片特殊样式 */
+  .uid .card-value {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .uid .unit {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  /* 无数据状态 */
+  .no-data {
+    text-align: center;
+    padding: 48px 20px;
+    animation: fadeUp 0.6s ease-out;
+  }
+
+  .no-data-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.6;
+  }
+
+  .no-data h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+
+  .no-data p {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  .no-data code {
+    display: block;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: rgba(15,23,42,0.6);
+    border: 1px solid var(--border-glow);
+    border-radius: 10px;
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    color: var(--accent-cyan);
+    word-break: break-all;
+    line-height: 1.8;
+    text-align: left;
+  }
+
+  /* 底部 */
+  .footer {
+    text-align: center;
+    padding-top: 32px;
+    animation: fadeUp 0.6s ease-out 0.6s both;
+  }
+
+  .footer .time {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .footer .brand {
+    margin-top: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: rgba(148,163,184,0.4);
+    text-transform: uppercase;
+  }
+
+  /* 动画 */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<script>
+  // ====== 从URL获取参数 ======
+  const params = new URLSearchParams(window.location.search);
+  const pressure = params.get('pressure');
+  const temp = params.get('temp');
+  const sn = params.get('sn');
+
+  const app = document.getElementById('app');
+
+  // 判断是否有数据
+  const hasData = pressure !== null || temp !== null || sn !== null;
+
+  if (hasData) {
+    // ------ 判断状态 ------
+    function getPressureStatus(val) {
+      const v = parseFloat(val);
+      if (isNaN(v)) return { text: '未知', cls: 'status-warn' };
+      if (v >= 2.0 && v <= 4.5) return { text: '正常', cls: 'status-normal' };
+      if (v >= 1.5 && v < 2.0) return { text: '偏低', cls: 'status-warn' };
+      return { text: '异常', cls: 'status-error' };
+    }
+
+    function getTempStatus(val) {
+      const v = parseFloat(val);
+      if (isNaN(v)) return { text: '未知', cls: 'status-warn' };
+      if (v >= -10 && v <= 60) return { text: '正常', cls: 'status-normal' };
+      if (v > 60 && v <= 80) return { text: '偏高', cls: 'status-warn' };
+      return { text: '异常', cls: 'status-error' };
+    }
+
+    const pStatus = getPressureStatus(pressure);
+    const tStatus = getTempStatus(temp);
+
+    // ------ 渲染页面 ------
+    app.innerHTML = `
+      <div class="header">
+        <div class="header-icon">🚲</div>
+        <h1>TPMS</h1>
+        <p>自行车轮胎监测系统</p>
+      </div>
+
+      <div class="cards">
+        <div class="card pressure">
+          <div class="card-top">
+            <div class="card-label">
+              <div class="card-dot"></div>
+              <span>胎压 Pressure</span>
+            </div>
+            <div class="card-status ${pStatus.cls}">${pStatus.text}</div>
+          </div>
+          <div class="card-value">
+            <span class="number">${pressure !== null ? pressure : '--'}</span>
+            <span class="unit">bar</span>
+          </div>
+        </div>
+
+        <div class="card temp">
+          <div class="card-top">
+            <div class="card-label">
+              <div class="card-dot"></div>
+              <span>温度 Temperature</span>
+            </div>
+            <div class="card-status ${tStatus.cls}">${tStatus.text}</div>
+          </div>
+          <div class="card-value">
+            <span class="number">${temp !== null ? temp : '--'}</span>
+            <span class="unit">°C</span>
+          </div>
+        </div>
+
+        <div class="card uid">
+          <div class="card-top">
+            <div class="card-label">
+              <div class="card-dot"></div>
+              <span>芯片 UID</span>
+            </div>
+            <div class="card-status status-normal">已识别</div>
+          </div>
+          <div class="card-value">
+            <span class="number">${sn !== null ? sn : '--'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="time">读取时间：${new Date().toLocaleString('zh-CN')}</div>
+        <div class="brand">Bicycle TPMS · NFC</div>
+      </div>
+    `;
+  } else {
+    // ------ 无数据提示 ------
+    app.innerHTML = `
+      <div class="header">
+        <div class="header-icon">🚲</div>
+        <h1>TPMS</h1>
+        <p>自行车轮胎监测系统</p>
+      </div>
+
+      <div class="no-data">
+        <div class="no-data-icon">📡</div>
+        <h2>未检测到轮胎数据</h2>
+        <p>请用手机触碰NFC标签<br>或在URL中添加参数进行测试：</p>
+        <code>?pressure=2.4&temp=28&sn=04A3B2C1D2E3F4</code>
+      </div>
+
+      <div class="footer">
+        <div class="brand">Bicycle TPMS · NFC</div>
+      </div>
+    `;
+  }
+</script>
+
+</body>
+</html>
