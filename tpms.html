@@ -15,6 +15,7 @@
     --accent-green: #34d399;
     --accent-amber: #fbbf24;
     --accent-red: #f87171;
+    --accent-purple: #a78bfa;
     --text-primary: #f1f5f9;
     --text-dim: #94a3b8;
   }
@@ -30,7 +31,6 @@
     position: relative;
   }
 
-  /* 背景动效 */
   body::before {
     content: '';
     position: fixed;
@@ -95,6 +95,343 @@
     font-size: 12px;
     color: var(--text-dim);
     letter-spacing: 1px;
+  }
+
+  /* ====== 车型选择器 ====== */
+  .bike-selector {
+    animation: fadeUp 0.5s ease-out both;
+    animation-delay: 0.1s;
+    margin-bottom: 20px;
+  }
+
+  .bike-selector-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .bike-selector-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .bike-selector-label .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent-purple);
+    box-shadow: 0 0 8px var(--accent-purple);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .bike-change-btn {
+    font-size: 10px;
+    color: var(--accent-cyan);
+    background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.2);
+    padding: 3px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Noto Sans SC', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  .bike-change-btn:hover {
+    background: rgba(56,189,248,0.15);
+    border-color: rgba(56,189,248,0.4);
+  }
+
+  .bike-current {
+    background: var(--bg-card);
+    border: 1px solid rgba(167,139,250,0.2);
+    border-radius: 14px;
+    padding: 14px 18px;
+    backdrop-filter: blur(20px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .bike-current-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bike-current-icon {
+    font-size: 22px;
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(167,139,250,0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(167,139,250,0.15);
+  }
+
+  .bike-current-text .bike-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .bike-current-text .bike-range {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    font-family: 'Orbitron', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* 车型选择面板（弹出式） */
+  .bike-panel-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .bike-panel-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .bike-panel {
+    width: 100%;
+    max-width: 420px;
+    background: linear-gradient(180deg, #111827 0%, #0a0e1a 100%);
+    border-top: 1px solid var(--border-glow);
+    border-radius: 24px 24px 0 0;
+    padding: 28px 20px 40px;
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bike-panel-overlay.active .bike-panel {
+    transform: translateY(0);
+  }
+
+  .bike-panel-handle {
+    width: 36px;
+    height: 4px;
+    background: rgba(148,163,184,0.3);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .bike-panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .bike-panel-desc {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .bike-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bike-option {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    border-radius: 16px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bike-option::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-purple), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .bike-option:hover {
+    border-color: rgba(167,139,250,0.35);
+    background: rgba(15, 23, 42, 0.95);
+  }
+
+  .bike-option:hover::before {
+    opacity: 1;
+  }
+
+  .bike-option.selected {
+    border-color: rgba(167,139,250,0.5);
+    background: rgba(167,139,250,0.06);
+  }
+
+  .bike-option.selected::before {
+    opacity: 1;
+  }
+
+  .bike-option-icon {
+    font-size: 28px;
+    width: 48px; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(167,139,250,0.08);
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+
+  .bike-option-info {
+    flex: 1;
+  }
+
+  .bike-option-name {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .bike-option-detail {
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .bike-option-range {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--accent-purple);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .bike-option-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(148,163,184,0.3);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .bike-option.selected .bike-option-check {
+    border-color: var(--accent-purple);
+    background: var(--accent-purple);
+  }
+
+  .bike-option.selected .bike-option-check::after {
+    content: '✓';
+    font-size: 11px;
+    color: white;
+    font-weight: 900;
+  }
+
+  /* 自定义输入 */
+  .custom-inputs {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    background: rgba(10,14,26,0.6);
+    border: 1px solid var(--border-glow);
+    border-radius: 12px;
+  }
+
+  .custom-inputs.show {
+    display: block;
+    animation: fadeUp 0.3s ease-out;
+  }
+
+  .custom-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .custom-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .custom-row label {
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 60px;
+    flex-shrink: 0;
+  }
+
+  .custom-row input {
+    flex: 1;
+    background: rgba(15,23,42,0.8);
+    border: 1px solid var(--border-glow);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    color: var(--accent-purple);
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .custom-row input:focus {
+    border-color: rgba(167,139,250,0.5);
+  }
+
+  .custom-row .input-unit {
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 30px;
+    flex-shrink: 0;
+  }
+
+  .bike-confirm-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Noto Sans SC', sans-serif;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bike-confirm-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transition: left 0.5s;
+  }
+
+  .bike-confirm-btn:hover::after {
+    left: 100%;
   }
 
   /* 数据卡片 */
@@ -222,7 +559,6 @@
     font-weight: 300;
   }
 
-  /* UID卡片特殊样式 */
   .uid .card-value {
     flex-direction: column;
     gap: 2px;
@@ -233,7 +569,53 @@
     margin-top: 4px;
   }
 
-  /* 无数据状态 */
+  /* 胎压条（可视化范围指示） */
+  .pressure-bar-wrap {
+    margin-top: 14px;
+  }
+
+  .pressure-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text-dim);
+    font-family: 'Orbitron', monospace;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .pressure-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(148,163,184,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pressure-bar-fill {
+    position: absolute;
+    top: 0; bottom: 0;
+    border-radius: 3px;
+    background: rgba(52,211,153,0.25);
+    border: 1px solid rgba(52,211,153,0.3);
+  }
+
+  .pressure-bar-cursor {
+    position: absolute;
+    top: -4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    border: 2px solid white;
+    box-shadow: 0 0 10px rgba(56,189,248,0.5);
+    transition: left 0.6s ease;
+  }
+
+  .pressure-bar-cursor.normal { background: var(--accent-green); }
+  .pressure-bar-cursor.warn { background: var(--accent-amber); }
+  .pressure-bar-cursor.error { background: var(--accent-red); }
+
+  /* 无数据 */
   .no-data {
     text-align: center;
     padding: 48px 20px;
@@ -311,115 +693,336 @@
 
 <div class="container" id="app"></div>
 
+<!-- 车型选择面板 -->
+<div class="bike-panel-overlay" id="bikeOverlay">
+  <div class="bike-panel">
+    <div class="bike-panel-handle"></div>
+    <div class="bike-panel-title">选择你的自行车类型</div>
+    <div class="bike-panel-desc">不同车型的推荐胎压范围不同，选择后将自动保存</div>
+    <div class="bike-options" id="bikeOptions"></div>
+    <!-- 自定义输入区 -->
+    <div class="custom-inputs" id="customInputs">
+      <div class="custom-row">
+        <label>最低胎压</label>
+        <input type="number" id="customMin" step="0.1" placeholder="0.0">
+        <span class="input-unit">bar</span>
+      </div>
+      <div class="custom-row">
+        <label>最高胎压</label>
+        <input type="number" id="customMax" step="0.1" placeholder="0.0">
+        <span class="input-unit">bar</span>
+      </div>
+    </div>
+    <button class="bike-confirm-btn" id="bikeConfirmBtn">确认选择</button>
+  </div>
+</div>
+
 <script>
-  // ====== 从URL获取参数 ======
+  // ====== 车型配置表 ======
+  const BIKE_TYPES = {
+    road:  { name: '公路车', icon: '🏎️', min: 6.0, max: 8.5, desc: '竞速 / 铝框 / 碳框公路' },
+    mtb:   { name: '山地车', icon: '⛰️', min: 1.8, max: 3.0, desc: 'XC / Trail / Enduro' },
+    city:  { name: '通勤车', icon: '🏙️', min: 3.0, max: 5.0, desc: '城市通勤 / 折叠车 / 旅行车' },
+    fat:   { name: '胖胎车', icon: '🏖️', min: 0.5, max: 1.5, desc: '雪地 / 沙滩胖胎' },
+    ebike: { name: '电助力', icon: '⚡', min: 2.5, max: 4.5, desc: '电动助力自行车' },
+    custom:{ name: '自定义', icon: '⚙️', min: 0,   max: 0,   desc: '手动设置胎压范围' }
+  };
+
+  // ====== localStorage 存取 ======
+  const STORAGE_KEY = 'tpms_bike_config';
+
+  function saveBikeConfig(typeKey, min, max) {
+    const config = { type: typeKey, min: parseFloat(min), max: parseFloat(max), ts: Date.now() };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch(e) {}
+    return config;
+  }
+
+  function loadBikeConfig() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return null;
+  }
+
+  // ====== URL 参数 ======
   const params = new URLSearchParams(window.location.search);
-  const pressure = params.get('pressure');
-  const temp = params.get('temp');
-  const sn = params.get('sn');
-
-  const app = document.getElementById('app');
-
-  // 判断是否有数据
+  const pressure = params.get('pressure') || params.get('p');
+  const temp = params.get('temp') || params.get('t');
+  const sn = params.get('sn') || params.get('s');
   const hasData = pressure !== null || temp !== null || sn !== null;
 
-  if (hasData) {
-    // ------ 判断状态 ------
-    function getPressureStatus(val) {
-      const v = parseFloat(val);
-      if (isNaN(v)) return { text: '未知', cls: 'status-warn' };
-      if (v >= 2.0 && v <= 260) return { text: '正常', cls: 'status-normal' };
-      if (v >= 1.5 && v < 2.0) return { text: '偏低', cls: 'status-warn' };
-      return { text: '异常', cls: 'status-error' };
+  const app = document.getElementById('app');
+  const overlay = document.getElementById('bikeOverlay');
+  const optionsWrap = document.getElementById('bikeOptions');
+  const customInputs = document.getElementById('customInputs');
+  const confirmBtn = document.getElementById('bikeConfirmBtn');
+
+  let selectedType = null;
+
+  // ====== 渲染车型选项 ======
+  function renderBikeOptions(currentType) {
+    optionsWrap.innerHTML = '';
+    Object.entries(BIKE_TYPES).forEach(([key, cfg]) => {
+      const opt = document.createElement('div');
+      opt.className = 'bike-option' + (key === currentType ? ' selected' : '');
+      opt.dataset.type = key;
+      opt.innerHTML = `
+        <div class="bike-option-icon">${cfg.icon}</div>
+        <div class="bike-option-info">
+          <div class="bike-option-name">${cfg.name}</div>
+          <div class="bike-option-detail">${cfg.desc}</div>
+        </div>
+        ${key !== 'custom' ? `<div class="bike-option-range">${cfg.min}–${cfg.max}</div>` : ''}
+        <div class="bike-option-check"></div>
+      `;
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.bike-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedType = key;
+        if (key === 'custom') {
+          customInputs.classList.add('show');
+        } else {
+          customInputs.classList.remove('show');
+        }
+      });
+      optionsWrap.appendChild(opt);
+    });
+    selectedType = currentType;
+    if (currentType === 'custom') customInputs.classList.add('show');
+  }
+
+  // ====== 打开/关闭面板 ======
+  function openPanel(currentType) {
+    renderBikeOptions(currentType || 'city');
+    const saved = loadBikeConfig();
+    if (saved && saved.type === 'custom') {
+      document.getElementById('customMin').value = saved.min;
+      document.getElementById('customMax').value = saved.max;
     }
+    overlay.classList.add('active');
+  }
 
-    function getTempStatus(val) {
-      const v = parseFloat(val);
-      if (isNaN(v)) return { text: '未知', cls: 'status-warn' };
-      if (v >= -10 && v <= 60) return { text: '正常', cls: 'status-normal' };
-      if (v > 60 && v <= 80) return { text: '偏高', cls: 'status-warn' };
-      return { text: '异常', cls: 'status-error' };
+  function closePanel() {
+    overlay.classList.remove('active');
+  }
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closePanel();
+  });
+
+  // ====== 确认选择 ======
+  confirmBtn.addEventListener('click', () => {
+    if (!selectedType) return;
+    let min, max;
+    if (selectedType === 'custom') {
+      min = parseFloat(document.getElementById('customMin').value);
+      max = parseFloat(document.getElementById('customMax').value);
+      if (isNaN(min) || isNaN(max) || min >= max || min < 0) {
+        alert('请输入有效的胎压范围（最低 < 最高）');
+        return;
+      }
+    } else {
+      min = BIKE_TYPES[selectedType].min;
+      max = BIKE_TYPES[selectedType].max;
     }
+    const config = saveBikeConfig(selectedType, min, max);
+    closePanel();
+    renderPage(config);
+  });
 
-    const pStatus = getPressureStatus(pressure);
-    const tStatus = getTempStatus(temp);
+  // ====== 判断状态 ======
+  function getPressureStatus(val, min, max) {
+    const v = parseFloat(val);
+    if (isNaN(v)) return { text: '未知', cls: 'status-warn' };
+    const warnLow = min * 0.85;   // 低于最低值的85%为异常，85%-100%为偏低
+    const warnHigh = max * 1.10;   // 高于最高值110%为异常，100%-110%为偏高
+    if (v >= min && v <= max) return { text: '正常', cls: 'status-normal' };
+    if (v >= warnLow && v < min) return { text: '偏低', cls: 'status-warn' };
+    if (v > max && v <= warnHigh) return { text: '偏高', cls: 'status-warn' };
+    return { text: '异常', cls: 'status-error' };
+  }
 
-    // ------ 渲染页面 ------
-    app.innerHTML = `
-      <div class="header">
-        <div class="header-icon">🚲</div>
-        <h1>TPMS</h1>
-        <p>自行车轮胎监测系统</p>
-      </div>
+  function getTempStatus(val) {
+    const v = parseFloat(val);
+    if (isNaN(v)) return { text: '未知', cls: 'status-warn' };
+    if (v >= -10 && v <= 60) return { text: '正常', cls: 'status-normal' };
+    if (v > 60 && v <= 80) return { text: '偏高', cls: 'status-warn' };
+    return { text: '异常', cls: 'status-error' };
+  }
 
-      <div class="cards">
-        <div class="card pressure">
-          <div class="card-top">
-            <div class="card-label">
-              <div class="card-dot"></div>
-              <span>胎压 Pressure</span>
+  // ====== 胎压条位置计算 ======
+  function getBarPosition(val, min, max) {
+    const v = parseFloat(val);
+    if (isNaN(v)) return 50;
+    const displayMin = min * 0.7;
+    const displayMax = max * 1.3;
+    const pct = ((v - displayMin) / (displayMax - displayMin)) * 100;
+    return Math.max(2, Math.min(98, pct));
+  }
+
+  function getBarFill(min, max) {
+    const displayMin = min * 0.7;
+    const displayMax = max * 1.3;
+    const left = ((min - displayMin) / (displayMax - displayMin)) * 100;
+    const right = ((max - displayMin) / (displayMax - displayMin)) * 100;
+    return { left, width: right - left };
+  }
+
+  // ====== 渲染主页面 ======
+  function renderPage(config) {
+    const bikeType = BIKE_TYPES[config.type] || BIKE_TYPES.city;
+    const pMin = config.min;
+    const pMax = config.max;
+
+    if (hasData) {
+      const pStatus = getPressureStatus(pressure, pMin, pMax);
+      const tStatus = getTempStatus(temp);
+      const barPos = getBarPosition(pressure, pMin, pMax);
+      const barFill = getBarFill(pMin, pMax);
+      const cursorCls = pStatus.cls === 'status-normal' ? 'normal' : (pStatus.cls === 'status-warn' ? 'warn' : 'error');
+
+      app.innerHTML = `
+        <div class="header">
+          <div class="header-icon">🚲</div>
+          <h1>TPMS</h1>
+          <p>自行车轮胎监测系统</p>
+        </div>
+
+        <div class="bike-selector">
+          <div class="bike-selector-header">
+            <div class="bike-selector-label">
+              <div class="dot"></div>
+              <span>车型 Bike Profile</span>
             </div>
-            <div class="card-status ${pStatus.cls}">${pStatus.text}</div>
+            <button class="bike-change-btn" id="changeBikeBtn">切换车型</button>
           </div>
-          <div class="card-value">
-            <span class="number">${pressure !== null ? pressure : '--'}</span>
-            <span class="unit">bar</span>
+          <div class="bike-current">
+            <div class="bike-current-info">
+              <div class="bike-current-icon">${bikeType.icon}</div>
+              <div class="bike-current-text">
+                <div class="bike-name">${bikeType.name}</div>
+                <div class="bike-range">推荐 ${pMin.toFixed(1)} – ${pMax.toFixed(1)} bar</div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="card temp">
-          <div class="card-top">
-            <div class="card-label">
-              <div class="card-dot"></div>
-              <span>温度 Temperature</span>
+        <div class="cards">
+          <div class="card pressure">
+            <div class="card-top">
+              <div class="card-label">
+                <div class="card-dot"></div>
+                <span>胎压 Pressure</span>
+              </div>
+              <div class="card-status ${pStatus.cls}">${pStatus.text}</div>
             </div>
-            <div class="card-status ${tStatus.cls}">${tStatus.text}</div>
+            <div class="card-value">
+              <span class="number">${pressure !== null ? pressure : '--'}</span>
+              <span class="unit">bar</span>
+            </div>
+            <div class="pressure-bar-wrap">
+              <div class="pressure-bar-labels">
+                <span>${(pMin * 0.7).toFixed(1)}</span>
+                <span>${pMin.toFixed(1)}</span>
+                <span>${pMax.toFixed(1)}</span>
+                <span>${(pMax * 1.3).toFixed(1)}</span>
+              </div>
+              <div class="pressure-bar">
+                <div class="pressure-bar-fill" style="left:${barFill.left}%;width:${barFill.width}%"></div>
+                <div class="pressure-bar-cursor ${cursorCls}" style="left:${barPos}%"></div>
+              </div>
+            </div>
           </div>
-          <div class="card-value">
-            <span class="number">${temp !== null ? temp : '--'}</span>
-            <span class="unit">°C</span>
+
+          <div class="card temp">
+            <div class="card-top">
+              <div class="card-label">
+                <div class="card-dot"></div>
+                <span>温度 Temperature</span>
+              </div>
+              <div class="card-status ${tStatus.cls}">${tStatus.text}</div>
+            </div>
+            <div class="card-value">
+              <span class="number">${temp !== null ? temp : '--'}</span>
+              <span class="unit">°C</span>
+            </div>
+          </div>
+
+          <div class="card uid">
+            <div class="card-top">
+              <div class="card-label">
+                <div class="card-dot"></div>
+                <span>芯片 UID</span>
+              </div>
+              <div class="card-status status-normal">已识别</div>
+            </div>
+            <div class="card-value">
+              <span class="number">${sn !== null ? sn : '--'}</span>
+            </div>
           </div>
         </div>
 
-        <div class="card uid">
-          <div class="card-top">
-            <div class="card-label">
-              <div class="card-dot"></div>
-              <span>芯片 UID</span>
+        <div class="footer">
+          <div class="time">读取时间：${new Date().toLocaleString('zh-CN')}</div>
+          <div class="brand">Bicycle TPMS · NFC</div>
+        </div>
+      `;
+
+      document.getElementById('changeBikeBtn').addEventListener('click', () => openPanel(config.type));
+    } else {
+      app.innerHTML = `
+        <div class="header">
+          <div class="header-icon">🚲</div>
+          <h1>TPMS</h1>
+          <p>自行车轮胎监测系统</p>
+        </div>
+
+        <div class="bike-selector">
+          <div class="bike-selector-header">
+            <div class="bike-selector-label">
+              <div class="dot"></div>
+              <span>车型 Bike Profile</span>
             </div>
-            <div class="card-status status-normal">已识别</div>
+            <button class="bike-change-btn" id="changeBikeBtn">切换车型</button>
           </div>
-          <div class="card-value">
-            <span class="number">${sn !== null ? sn : '--'}</span>
+          <div class="bike-current">
+            <div class="bike-current-info">
+              <div class="bike-current-icon">${bikeType.icon}</div>
+              <div class="bike-current-text">
+                <div class="bike-name">${bikeType.name}</div>
+                <div class="bike-range">推荐 ${pMin.toFixed(1)} – ${pMax.toFixed(1)} bar</div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="footer">
-        <div class="time">读取时间：${new Date().toLocaleString('zh-CN')}</div>
-        <div class="brand">Bicycle TPMS · NFC</div>
-      </div>
-    `;
+        <div class="no-data">
+          <div class="no-data-icon">📡</div>
+          <h2>未检测到轮胎数据</h2>
+          <p>请用手机触碰NFC标签<br>或在URL中添加参数进行测试：</p>
+          <code>?pressure=2.4&temp=28&sn=04A3B2C1D2E3F4</code>
+        </div>
+
+        <div class="footer">
+          <div class="brand">Bicycle TPMS · NFC</div>
+        </div>
+      `;
+
+      document.getElementById('changeBikeBtn').addEventListener('click', () => openPanel(config.type));
+    }
+  }
+
+  // ====== 启动逻辑 ======
+  const savedConfig = loadBikeConfig();
+  if (savedConfig) {
+    // 已有保存的车型，直接渲染
+    renderPage(savedConfig);
   } else {
-    // ------ 无数据提示 ------
-    app.innerHTML = `
-      <div class="header">
-        <div class="header-icon">🚲</div>
-        <h1>TPMS</h1>
-        <p>自行车轮胎监测系统</p>
-      </div>
-
-      <div class="no-data">
-        <div class="no-data-icon">📡</div>
-        <h2>未检测到轮胎数据</h2>
-        <p>请用手机触碰NFC标签<br>或在URL中添加参数进行测试：</p>
-        <code>?pressure=2.4&temp=28&sn=04A3B2C1D2E3F4</code>
-      </div>
-
-      <div class="footer">
-        <div class="brand">Bicycle TPMS · NFC</div>
-      </div>
-    `;
+    // 首次使用，弹出选择面板，同时先渲染默认页面
+    const defaultConfig = { type: 'city', min: 3.0, max: 5.0 };
+    renderPage(defaultConfig);
+    setTimeout(() => openPanel('city'), 600);
   }
 </script>
 
