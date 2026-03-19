@@ -328,7 +328,7 @@
     function getPressureStatus(val) {
       const v = parseFloat(val);
       if (isNaN(v)) return { text: '未知', cls: 'status-warn' };
-      if (v >= 2.0 && v <= 4.5) return { text: '正常', cls: 'status-normal' };
+      if (v >= 2.0 && v <= 260) return { text: '正常', cls: 'status-normal' };
       if (v >= 1.5 && v < 2.0) return { text: '偏低', cls: 'status-warn' };
       return { text: '异常', cls: 'status-error' };
     }
