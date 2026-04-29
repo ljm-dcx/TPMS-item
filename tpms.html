@@ -704,13 +704,13 @@
     <div class="custom-inputs" id="customInputs">
       <div class="custom-row">
         <label>最低胎压</label>
-        <input type="number" id="customMin" step="0.1" placeholder="0.0">
-        <span class="input-unit">bar</span>
+        <input type="number" id="customMin" step="1" placeholder="0">
+        <span class="input-unit">psi</span>
       </div>
       <div class="custom-row">
         <label>最高胎压</label>
-        <input type="number" id="customMax" step="0.1" placeholder="0.0">
-        <span class="input-unit">bar</span>
+        <input type="number" id="customMax" step="1" placeholder="0">
+        <span class="input-unit">psi</span>
       </div>
     </div>
     <button class="bike-confirm-btn" id="bikeConfirmBtn">确认选择</button>
@@ -718,14 +718,14 @@
 </div>
 
 <script>
-  // ====== 车型配置表 ======
+  // ====== 车型配置表（单位：psi，1 bar = 14.5038 psi） ======
   const BIKE_TYPES = {
-    road:  { name: '公路车', icon: '🏎️', min: 6.0, max: 8.5, desc: '竞速 / 铝框 / 碳框公路' },
-    mtb:   { name: '山地车', icon: '⛰️', min: 1.8, max: 3.0, desc: 'XC / Trail / Enduro' },
-    city:  { name: '通勤车', icon: '🏙️', min: 3.0, max: 5.0, desc: '城市通勤 / 折叠车 / 旅行车' },
-    fat:   { name: '胖胎车', icon: '🏖️', min: 0.5, max: 1.5, desc: '雪地 / 沙滩胖胎' },
-    ebike: { name: '电助力', icon: '⚡', min: 2.5, max: 4.5, desc: '电动助力自行车' },
-    custom:{ name: '自定义', icon: '⚙️', min: 0,   max: 0,   desc: '手动设置胎压范围' }
+    road:  { name: '公路车', icon: '🏎️', min: 87, max: 123, desc: '竞速 / 铝框 / 碳框公路' },
+    mtb:   { name: '山地车', icon: '⛰️', min: 26, max: 44,  desc: 'XC / Trail / Enduro' },
+    city:  { name: '通勤车', icon: '🏙️', min: 44, max: 73,  desc: '城市通勤 / 折叠车 / 旅行车' },
+    fat:   { name: '胖胎车', icon: '🏖️', min: 7,  max: 22,  desc: '雪地 / 沙滩胖胎' },
+    ebike: { name: '电助力', icon: '⚡', min: 36, max: 65,  desc: '电动助力自行车' },
+    custom:{ name: '自定义', icon: '⚙️', min: 0,  max: 0,   desc: '手动设置胎压范围' }
   };
 
   // ====== localStorage 存取 ======
@@ -902,7 +902,7 @@
               <div class="bike-current-icon">${bikeType.icon}</div>
               <div class="bike-current-text">
                 <div class="bike-name">${bikeType.name}</div>
-                <div class="bike-range">推荐 ${pMin.toFixed(1)} – ${pMax.toFixed(1)} bar</div>
+                <div class="bike-range">推荐 ${Math.round(pMin)} – ${Math.round(pMax)} psi</div>
               </div>
             </div>
           </div>
@@ -919,14 +919,14 @@
             </div>
             <div class="card-value">
               <span class="number">${pressure !== null ? pressure : '--'}</span>
-              <span class="unit">bar</span>
+              <span class="unit">psi</span>
             </div>
             <div class="pressure-bar-wrap">
               <div class="pressure-bar-labels">
-                <span>${(pMin * 0.7).toFixed(1)}</span>
-                <span>${pMin.toFixed(1)}</span>
-                <span>${pMax.toFixed(1)}</span>
-                <span>${(pMax * 1.3).toFixed(1)}</span>
+                <span>${Math.round(pMin * 0.7)}</span>
+                <span>${Math.round(pMin)}</span>
+                <span>${Math.round(pMax)}</span>
+                <span>${Math.round(pMax * 1.3)}</span>
               </div>
               <div class="pressure-bar">
                 <div class="pressure-bar-fill" style="left:${barFill.left}%;width:${barFill.width}%"></div>
@@ -991,7 +991,7 @@
               <div class="bike-current-icon">${bikeType.icon}</div>
               <div class="bike-current-text">
                 <div class="bike-name">${bikeType.name}</div>
-                <div class="bike-range">推荐 ${pMin.toFixed(1)} – ${pMax.toFixed(1)} bar</div>
+                <div class="bike-range">推荐 ${Math.round(pMin)} – ${Math.round(pMax)} psi</div>
               </div>
             </div>
           </div>
@@ -1001,7 +1001,7 @@
           <div class="no-data-icon">📡</div>
           <h2>未检测到轮胎数据</h2>
           <p>请用手机触碰NFC标签<br>或在URL中添加参数进行测试：</p>
-          <code>?pressure=2.4&temp=28&sn=04A3B2C1D2E3F4</code>
+          <code>?pressure=35&temp=28&sn=04A3B2C1D2E3F4</code>
         </div>
 
         <div class="footer">
@@ -1020,7 +1020,7 @@
     renderPage(savedConfig);
   } else {
     // 首次使用，弹出选择面板，同时先渲染默认页面
-    const defaultConfig = { type: 'city', min: 3.0, max: 5.0 };
+    const defaultConfig = { type: 'city', min: 44, max: 73 };
     renderPage(defaultConfig);
     setTimeout(() => openPanel('city'), 600);
   }
